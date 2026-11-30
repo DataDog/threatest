@@ -44,6 +44,20 @@ Each detonation is assigned a UUID. This UUID is reflected in the detonation and
 
 The way this is done depends on the detonator; for instance, Stratus Red Team and the AWS Detonator inject it in the user-agent; the SSH detonator uses a parent process containing the UUID.
 
+The local and SSH command detonators also expose the UUID to the command through the `THREATEST_DETONATION_UUID` environment variable. Use it to stamp a tool's own telemetry with the UUID, for instance a log generator that tags every log it sends with a run ID:
+
+```yaml
+scenarios:
+  - name: synthetic logs
+    detonate:
+      localDetonator:
+        commands: ['my-log-generator --run-id "$THREATEST_DETONATION_UUID"']
+    expectations:
+      - timeout: 5m
+        datadogSecuritySignal:
+          name: "My detection rule"
+```
+
 ### Discovery mode
 
 In addition to asserting that an alert was generated, Threatest can **discover** telemetry correlated to a detonation. Discovery mode collects all matching objects and dumps them instead of asserting.
